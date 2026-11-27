@@ -437,13 +437,16 @@
         <span class="eyebrow">Download</span>
         <div class="dl">
           <a
+            id="download-handcut-btn"
             class="btn"
-            href="https://github.com/mateusfb1103/handcut-page/releases/download/v1.0.0/Instalador.Handcut.exe"
+            href="https://github.com/mateusfb1103/handcut/releases/latest/download/Handcut-Setup.exe"
             target="_blank"
             rel="noopener"
-            >Instalador Handcut</a
+            >Instalador Handcut <span id="handcut-version"></span></a
           >
-          <span class="meta">≈ 150 MB · Windows 10/11 64 bits</span>
+          <span id="download-handcut-meta" class="meta"
+            >≈ 150 MB · Windows 10/11 64 bits</span
+          >
         </div>
         <div class="chips">
           <span class="chip">Nada para instalar antes</span
@@ -508,7 +511,7 @@
               <h3>Após o download ser concluído</h3>
               <p>
                 Clique no arquivo
-                <span class="k">Instalador.Handcut.exe</span>
+                <span class="k" data-installer-name>Handcut-Setup.exe</span>
               </p>
               <figure>
                 <img
@@ -624,7 +627,7 @@
                 <td>O antivírus reclama</td>
                 <td>
                   O programa não é assinado e o antivírus pode estranhar. Libere
-                  <span class="k">Instalador.Handcut.exe</span> nas exceções do
+                  <span class="k" data-installer-name>Handcut-Setup.exe</span> nas exceções do
                   antivírus.
                 </td>
               </tr>
@@ -679,5 +682,45 @@
         handebol.
       </footer>
     </div>
+
+    <script>
+      (async () => {
+        const btn = document.getElementById("download-handcut-btn");
+        const versionEl = document.getElementById("handcut-version");
+        const metaEl = document.getElementById("download-handcut-meta");
+        const nameEls = document.querySelectorAll("[data-installer-name]");
+        if (!btn) return;
+
+        try {
+          const res = await fetch(
+            "https://api.github.com/repos/mateusfb1103/handcut/releases/latest",
+            { headers: { Accept: "application/vnd.github+json" } },
+          );
+          if (!res.ok) return;
+          const release = await res.json();
+
+          const exe = (release.assets || []).find((asset) =>
+            asset.name.toLowerCase().endsWith(".exe"),
+          );
+          if (exe && exe.browser_download_url) {
+            btn.href = exe.browser_download_url;
+          }
+          if (versionEl && release.tag_name) {
+            versionEl.textContent = `(${release.tag_name})`;
+          }
+          if (metaEl && exe && typeof exe.size === "number" && exe.size > 0) {
+            const mb = Math.round(exe.size / (1024 * 1024));
+            metaEl.textContent = `≈ ${mb} MB · Windows 10/11 64 bits`;
+          }
+          if (exe && exe.name) {
+            nameEls.forEach((el) => {
+              el.textContent = exe.name;
+            });
+          }
+        } catch {
+          // Mantém o link permanente /releases/latest/download/Handcut-Setup.exe como fallback
+        }
+      })();
+    </script>
   </body>
 </html>
